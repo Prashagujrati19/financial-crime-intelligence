@@ -1,0 +1,65 @@
+[
+ {
+  "base": 0.5,
+  "minutes": 0,
+  "risk": 434,
+  "value": 466,
+  "overlap": 541
+ },
+ {
+  "base": 0.5,
+  "minutes": 3,
+  "risk": 289,
+  "value": 434,
+  "overlap": 500
+ },
+ {
+  "base": 0.5,
+  "minutes": 6,
+  "risk": 212,
+  "value": 368,
+  "overlap": 455
+ },
+ {
+  "base": 1.0,
+  "minutes": 0,
+  "risk": 291,
+  "value": 432,
+  "overlap": 501
+ },
+ {
+  "base": 1.0,
+  "minutes": 3,
+  "risk": 213,
+  "value": 395,
+  "overlap": 451
+ },
+ {
+  "base": 1.0,
+  "minutes": 6,
+  "risk": 173,
+  "value": 348,
+  "overlap": 392
+ },
+ {
+  "base": 2.0,
+  "minutes": 0,
+  "risk": 177,
+  "value": 365,
+  "overlap": 401
+ },
+ {
+  "base": 2.0,
+  "minutes": 3,
+  "risk": 145,
+  "value": 328,
+  "overlap": 355
+ },
+ {
+  "base": 2.0,
+  "minutes": 6,
+  "risk": 114,
+  "value": 293,
+  "overlap": 318
+ }
+]

@@ -4,8 +4,9 @@ from scipy import sparse
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 
-def account_costs(n_tx):
-    return np.minimum(1.0 + 0.05 * np.asarray(n_tx, float), 8.0)
+def account_costs(n_tx, base=1.0, per_payment=0.05, cap=8.0):
+    """Assumed hours to investigate an account that made n_tx payments in the window."""
+    return np.minimum(base + per_payment * np.asarray(n_tx, float), cap)
 
 
 def covered(sel, src, dst):

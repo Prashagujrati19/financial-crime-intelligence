@@ -1,7 +1,12 @@
 {
- "drop|reciprocity": 0.5449874918487315,
- "drop|flow-through": 0.5336050142218608,
- "drop|pair history": 0.46294058496497287,
- "add|motifs": 0.22613379347045934,
- "add|degree and fan rates": 0.42361444456938085
+ "drop|reciprocity": 0.5425214324311544,
+ "drop|motifs": 0.5766679852983422,
+ "drop|flow-through": 0.5454290591007049,
+ "drop|degree and fan rates": 0.4990482576643621,
+ "drop|pair history": 0.46629637884415315,
+ "add|reciprocity": 0.23375051085323129,
+ "add|motifs": 0.2170560188002639,
+ "add|flow-through": 0.3283037081495026,
+ "add|degree and fan rates": 0.41268588849304,
+ "add|pair history": 0.3819480534808365
 }
