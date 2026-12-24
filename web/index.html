@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHADOW: financial crime intelligence</title>
+<meta name="description" content="Plan a money laundering investigation on a map of risky payments, and see where the statistics stop holding.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M8 9 23 7 17 24Z' fill='none' stroke='%23257de0' stroke-width='2.5'/><circle cx='8' cy='9' r='4' fill='%23257de0'/><circle cx='23' cy='7' r='4' fill='%23257de0'/><circle cx='17' cy='24' r='4' fill='%23f47230'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#planner">SHADOW</a>
+  <nav aria-label="Sections">
+    <a href="#planner">Planner</a><a href="#network">Network</a><a href="#unseen">Unseen patterns</a><a href="#drift">Drift</a><a href="#limits">Limits</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch between light and dark">Dark</button>
+</header>
+
+<main>
+<section id="planner">
+  <div class="intro">
+    <h1>Which accounts should the team open first?</h1>
+    <p>A model scored 862,792 simulated bank payments for money laundering. These are the 4,000 riskiest. Set the hours your team has and the map shows what each plan would review.</p>
+  </div>
+  <div class="desk">
+    <form class="controls" onsubmit="return false">
+      <label class="hours" for="hours"><span>Hours available</span><output id="hoursOut">200</output></label>
+      <input id="hours" type="range" min="20" max="400" step="10" value="200">
+      <fieldset><legend>Plan</legend>
+        <label><input type="radio" name="plan" value="overlap" checked><span>Count shared payments once</span></label>
+        <label><input type="radio" name="plan" value="value"><span>Best value per hour</span></label>
+        <label><input type="radio" name="plan" value="risk"><span>Highest risk first</span></label>
+      </fieldset>
+      <fieldset><legend>Maximise</legend>
+        <label><input type="radio" name="goal" value="count" checked><span>Laundering payments</span></label>
+        <label><input type="radio" name="goal" value="usd"><span>Laundered money, capped at $1M each</span></label>
+      </fieldset>
+      <dl class="result" aria-live="polite">
+        <div class="main"><dt>Laundering found</dt><dd id="found"></dd></div>
+        <div><dt>Model expected</dt><dd id="expected"></dd></div>
+        <div><dt>Accounts opened</dt><dd id="opened"></dd></div>
+        <div><dt>Still missed on this map</dt><dd id="missed"></dd></div>
+      </dl>
+    </form>
+    <div class="mapwrap">
+      <canvas id="map" role="img" aria-label="Map of the 4,000 riskiest payments. The table below lists the same accounts."></canvas>
+      <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div>
+      <ul class="key">
+        <li><i class="dot"></i>Account opened</li><li><i class="ln found"></i>Laundering, found</li><li><i class="ln miss"></i>Laundering, missed</li><li><i class="ln ok"></i>Legitimate, reviewed</li><li><i class="ln rest"></i>Not reviewed</li>
+      </ul>
+      <div id="maptip" class="tip" hidden></div>
+    </div>
+  </div>
+  <div class="under">
+    <div class="block"><h2>Found at every budget</h2><div id="c-budget"></div>
+      <p class="note">Two linked accounts share payments. Counting a shared payment twice makes the second account look more useful than it is.</p></div>
+    <div class="block"><h2>Opening order</h2>
+      <div class="scroll" tabindex="0" aria-label="Accounts in opening order"><table id="queue"><thead><tr><th>Account</th><th class="n">Hours</th><th class="n">Payments</th><th class="n">Expected laundering</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <div class="block case" id="case" tabindex="-1"></div>
+</section>
+
+<section id="network">
+  <div class="intro"><h2>Knowing the network helps a lot in simulated data, and barely in real data</h2>
+  <p>Each step gives the model more to look at. The score is average precision, where 1 is perfect. Lines show 95% confidence intervals.</p></div>
+  <div class="pair">
+    <div class="block"><h3>Simulated bank payments</h3><div id="c-aml"></div></div>
+    <div class="block"><h3>Real Bitcoin transactions</h3><div id="c-ell"></div>
+      <p class="note">Adding neighbour information moves the score by 0.006. The large gain on the left says as much about the simulator as about laundering.</p></div>
+  </div>
+  <div class="block"><h3>What the network features pick up</h3><div id="c-abl"></div>
+    <p class="note">Detectors built to spot loops and shared intermediaries add nothing. The signal is new relationships: first payments between two accounts, and accounts that gain partners quickly. One training run per bar, so differences near 0.01 are noise.</p></div>
+</section>
+
+<section id="unseen">
+  <div class="intro"><h2>Laundering patterns it never trained on are caught less often</h2>
+  <p>Whole groups of related patterns were removed from training, then the model was tested on exactly those. Alerts are limited to about 1 in 1,000 legitimate payments.</p></div>
+  <div class="block"><div id="c-unseen"></div></div>
+  <div class="facts">
+    <p><b id="f-none"></b> of laundering outside any named pattern is caught. That is 371 of the 956 cases in the test days, and the model's largest blind spot.</p>
+    <p><b id="f-unsup"></b> is the best a detector managed without any labels. In this data, unusual rarely means illegal.</p>
+  </div>
+</section>
+
+<section id="drift">
+  <div class="intro"><h2>When the data shifts, stated confidence is wrong</h2>
+  <p>Bitcoin transactions replayed one time step at a time, using only labels from earlier steps.</p></div>
+  <div class="block"><h3>Illicit transactions per step, against 90% intervals</h3><div id="c-count"></div>
+    <p class="note" id="n-count"></p></div>
+  <div class="pair">
+    <div class="block"><h3>Promised and actual share of false alarms</h3><div id="c-fdr"></div>
+      <p class="note">The promise holds when calibration and test payments come from the same day. Two days later, a 10% promise gives 26%.</p></div>
+    <div class="block"><h3>Probability error after step 43</h3><div id="c-ll"></div>
+      <p class="note">Log loss, lower is better. A dark market shut down at step 43. Correcting only the base rate does worst, which suggests the illicit transactions themselves changed.</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="intro"><h2>What these results cannot tell you</h2></div>
+  <ul class="limits">
+    <li>The bank data is simulated by IBM. The Bitcoin comparison shows its results may not carry over to a real bank.</li>
+    <li>Hours are assumed: one per account plus three minutes per payment, at most eight.</li>
+    <li>"Found" uses the simulator's true labels, which a real team would not have.</li>
+    <li>The map holds 650 of the 956 laundering payments in the test days. The rest scored too low to appear.</li>
+    <li>The wider intervals in the drift section were added after the first ones failed, so that gain is not a blind test.</li>
+    <li>A high score is a reason to look, not evidence of a crime.</li>
+  </ul>
+  <p class="note">Payment sample: IBM Transactions for Anti Money Laundering, CDLA-Sharing-1.0, with scores added. Bitcoin results: aggregates from the Elliptic Data Set. <a href="https://github.com/Prashagujrati19/financial-crime-intelligence">Code and full report</a></p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
