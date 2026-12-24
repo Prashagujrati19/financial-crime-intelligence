@@ -7,7 +7,7 @@ a work plan for a team with limited hours. It reports where a method failed as c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/planner-dark.png">
-  <img alt="Case planner: with 200 hours, opening 137 accounts finds 448 laundering payments, shown on a map of the 4,000 riskiest payments" src="docs/img/planner-light.png">
+  <img alt="Case planner: a map of the riskiest payments, showing which accounts a team should open with the hours it has" src="docs/img/planner-light.png">
 </picture>
 
 ## Key numbers
@@ -15,11 +15,11 @@ a work plan for a team with limited hours. It reports where a method failed as c
 | | |
 |---|---|
 | Payments analysed | 5,077,237 simulated bank payments, 4,522 of them laundering |
-| Best model (XGBoost with network features) | average precision **0.571**, 95% CI 0.52 to 0.62 |
+| Best model (XGBoost with network features) | average precision **0.579**, 95% CI 0.53 to 0.63 |
 | Same model without network features | 0.237 |
-| Laundering found with 200 investigator hours | **448** payments, against 224 when ranking by risk |
-| Caught when a whole pattern group was never in training | 66 to 77%, against 85 to 95% when it was |
-| Coverage of 90% intervals under drift | 20%, raised to 47% by a random effect per time step |
+| Laundering found with 200 investigator hours | **451** payments, against 213 when ranking by risk |
+| Caught when a whole pattern group was never in training | 61% to 82%, against 83% to 95% when it was |
+| Coverage of 90% intervals under drift | 13%, raised to 47% by a random effect per time step |
 
 ## Results
 
@@ -27,27 +27,36 @@ a work plan for a team with limited hours. It reports where a method failed as c
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/network-dark.png">
-  <img alt="Average precision by model. Simulated bank data: 0.01, 0.07, 0.24, 0.57 as features are added, graph neural network 0.54. Bitcoin data: 0.78, 0.79, graph neural network 0.62" src="docs/img/network-light.png">
+  <img alt="Average precision by model, for simulated bank data and for real Bitcoin data" src="docs/img/network-light.png">
 </picture>
 
-Average precision on later, unseen days, with 95% confidence intervals. Network features add 0.334 in IBM's simulated bank data (CI 0.299 to 0.362)
-and 0.006 in real Bitcoin data (CI 0.002 to 0.011). The first result therefore says as much about the simulator as about laundering.
+Average precision on later, unseen days, with 95% confidence intervals. Network features add 0.342 in IBM's simulated bank data
+(CI 0.305 to 0.368) and +0.011 in real Bitcoin data (CI +0.006 to +0.015).
+The first result therefore says as much about the simulator as about laundering.
 
-### A better plan finds twice as much as ranking by risk
+| Model | Average precision | 95% CI | Recall at 0.1% false positives |
+|---|---|---|---|
+| Payment format only | 0.006 | 0.006 to 0.007 | 0% |
+| Payment details | 0.074 | 0.057 to 0.100 | 15% |
+| + account history | 0.237 | 0.198 to 0.282 | 33% |
+| **+ graph features** | 0.579 | 0.530 to 0.628 | 60% |
+| Temporal graph network | 0.548 | 0.494 to 0.596 | 56% |
+
+### A better plan finds about twice as much as ranking by risk
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/budget-dark.png">
-  <img alt="Laundering payments found by investigator hours for three plans. Counting shared payments once stays on top at every budget" src="docs/img/budget-light.png">
+  <img alt="Laundering payments found by investigator hours for three plans" src="docs/img/budget-light.png">
 </picture>
 
 | Laundering payments found | 50 h | 100 h | 200 h | 400 h |
 |---|---|---|---|---|
-| **Count shared payments once** | **201** | **315** | **448** | **521** |
-| Best value per hour | 187 | 287 | 392 | 458 |
-| Highest risk first | 67 | 123 | 224 | 345 |
+| **Count shared payments once** | **202** | **318** | **451** | **518** |
+| Best value per hour | 188 | 293 | 395 | 459 |
+| Highest risk first | 59 | 114 | 213 | 343 |
 
 Most of the gain comes from weighing expected finds against hours. Counting a payment between two opened accounts only once adds
-another 14% at 200 hours. Hours per account are assumed. The greedy plan is within 1% of the proven optimum in expected value.
+another 14% at 200 hours. The greedy plan is within 1.0% of the proven optimum in expected value.
 
 ### Patterns it never trained on are caught less often
 
@@ -56,18 +65,26 @@ another 14% at 200 hours. Hours per account are assumed. The greedy plan is with
   <img alt="Share of payments caught by pattern, with the pattern in training and with its whole group held out" src="docs/img/unseen-light.png">
 </picture>
 
-Share of payments caught at 0.1% false positives. The largest blind spot is laundering outside any named pattern, where only about 8% is caught.
+Share of payments caught at 0.1% false positives. The largest blind spot is laundering outside any named pattern, where only about 9% is caught.
 
 ### When the data shifts, stated confidence is wrong
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/drift-dark.png">
-  <img alt="Actual illicit transactions per time step against two kinds of 90% interval. The usual interval misses most steps" src="docs/img/drift-light.png">
+  <img alt="Actual illicit transactions per time step against two kinds of 90% interval" src="docs/img/drift-light.png">
 </picture>
 
 Bitcoin transactions, replayed one step at a time. False-alarm guarantees break in the same way: a 10% cap gave 8% on the same day and 26% two days later.
 
 The method, derivations and limits are in [reports/report.md](reports/report.md).
+
+## Checks behind the numbers
+
+- **Same tuning budget for every model.** Each model tried 8 settings, chosen on the validation period only. Test data never influenced a setting.
+- **More than one test period.** Retrained and tested on each of 6 days, network features added between 0.21 and 0.36 average precision every time.
+- **Assumed costs checked.** Investigation hours are assumed, so the plans were compared under 9 cost models. The plan order held in 9 of them, with the advantage over risk ranking between 1.2 and 2.8 times.
+- **No peeking at the future.** A test compares every history feature against a brute-force calculation on strictly earlier payments.
+- **Documents cannot drift.** This README and the report are generated from the results files, and a test fails if they differ.
 
 ## Run it
 
@@ -94,11 +111,13 @@ pytest
 | `web/` | Frontend: network map, case planner and results. Plain HTML, CSS and JavaScript |
 | `src/shadow/features.py` | Features that use only strictly earlier payments |
 | `src/shadow/train_aml.py`, `temporal_gnn.py`, `elliptic.py` | Models |
-| `src/shadow/unseen.py`, `ablation.py` | Held-out patterns, and which features matter |
+| `src/shadow/tune.py`, `configs/` | Hyperparameter search and the settings it chose |
+| `src/shadow/rolling.py`, `unseen.py`, `ablation.py` | Day-by-day test, held-out patterns, and which features matter |
 | `src/shadow/conformal.py`, `fdr.py`, `calibration.py` | False-alarm control, calibration, drift |
 | `src/shadow/coverage.py`, `cases.py` | Case selection under a budget |
+| `src/shadow/report.py`, `docs/templates/` | Generates this README and the report from the results |
 | `space/` | Streamlit version, packaged for a Hugging Face Docker Space |
-| `tests/` | Leakage, statistics, optimiser and frontend checks against known answers |
+| `tests/` | Leakage, statistics, optimiser, frontend and document checks |
 
 ## Data and licences
 
