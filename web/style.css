@@ -65,7 +65,7 @@ input[type="radio"] { accent-color: var(--blue); margin: 0; width: 16px; height:
 .tip { position: absolute; z-index: 6; pointer-events: none; background: var(--page); color: var(--ink); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 10px; font-size: 13.5px; line-height: 1.45; max-width: 260px; white-space: pre-line; }
 
 .under, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; margin-top: 36px; }
-.pair + .block, .block + .pair { margin-top: 44px; }
+.pair + .block, .block + .pair, section > .block + .block { margin-top: 44px; }
 .scroll { max-height: 316px; overflow: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 th { position: sticky; top: 0; background: var(--page); text-align: left; font-weight: 600; color: var(--soft); }

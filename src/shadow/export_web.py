@@ -88,13 +88,19 @@ def main():
         pairs = [REASON.match(x).groups() for x in w.split("; ")]
         why.append([[names.setdefault(k, len(names)), float(v)] for k, v in pairs])
     fmts = sorted(tx["format"].unique())
-    J = {f: json.loads((SRC / f"{f}.json").read_text()) for f in ("summary", "calibration_elliptic", "fdr", "cases")}
+    J = {f: json.loads((SRC / f"{f}.json").read_text()) for f in ("summary", "calibration_elliptic", "fdr", "cases", "rolling")}
+    S, sens = J["summary"], pd.DataFrame(json.loads((SRC / "cost_sensitivity.json").read_text()))
+    gain = next(r["diff"] for r in S["elliptic"]["all_diffs"] if r["a"] == "xgb|local + neighbours" and r["b"] == "xgb|local")
+    sat = next(r["fdp"] for r in J["fdr"]["real"] if r["setting"] == "next days: 10 Sept" and r["alpha"] == 0.1)
+    facts = dict(test=f"{S['counts']['test']:,}", cand=f"{len(tx):,}", ell_gain=f"{gain:.3f}", none=str(S["test_family_counts"]["NONE"]),
+                 test_laundering=str(S["counts"]["test_laundering"]), cand_laundering=str(int(tx["laundering"].sum())), fdr_sat=f"{sat:.0%}",
+                 sens_n=str(len(sens)), sens_ordered=str(int(((sens.overlap >= sens.value) & (sens.value >= sens.risk)).sum())))
     data = dict(
         accounts=dict(id=acc["account"].tolist(), hours=cost.tolist(), x=xy[:, 0].round(2).tolist(), y=xy[:, 1].round(2).tolist()),
         tx=dict(a=a.tolist(), b=b.tolist(), p=p.tolist(), usd=tx["usd"].tolist(), laundering=tx["laundering"].tolist(),
                 time=tx["time"].dt.strftime("%d %b %H:%M").tolist(), format=[fmts.index(f) for f in tx["format"]],
                 pattern=tx["pattern"].tolist(), why=why),
-        formats=fmts, reasons=list(names), orders={k: v.tolist() for k, v in orders.items()}, **J)
+        formats=fmts, reasons=list(names), facts=facts, orders={k: v.tolist() for k, v in orders.items()}, **J)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     print(f"{OUT.name}: {OUT.stat().st_size / 1e6:.2f} MB, map spans {np.ptp(xy, axis=0).round(0)}")

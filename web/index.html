@@ -21,7 +21,7 @@
 <section id="planner">
   <div class="intro">
     <h1>Which accounts should the team open first?</h1>
-    <p>A model scored 862,792 simulated bank payments for money laundering. These are the 4,000 riskiest. Set the hours your team has and the map shows what each plan would review.</p>
+    <p>A model scored <span data-fact="test"></span> simulated bank payments for money laundering. These are the <span data-fact="cand"></span> riskiest. Set the hours your team has and the map shows what each plan would review.</p>
   </div>
   <div class="desk">
     <form class="controls" onsubmit="return false">
@@ -44,7 +44,7 @@
       </dl>
     </form>
     <div class="mapwrap">
-      <canvas id="map" role="img" aria-label="Map of the 4,000 riskiest payments. The table below lists the same accounts."></canvas>
+      <canvas id="map" role="img" aria-label="Map of the riskiest payments. The table below lists the same accounts."></canvas>
       <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit">Fit</button></div>
       <ul class="key">
         <li><i class="dot"></i>Account opened</li><li><i class="ln found"></i>Laundering, found</li><li><i class="ln miss"></i>Laundering, missed</li><li><i class="ln ok"></i>Legitimate, reviewed</li><li><i class="ln rest"></i>Not reviewed</li>
@@ -67,8 +67,10 @@
   <div class="pair">
     <div class="block"><h3>Simulated bank payments</h3><div id="c-aml"></div></div>
     <div class="block"><h3>Real Bitcoin transactions</h3><div id="c-ell"></div>
-      <p class="note">Adding neighbour information moves the score by 0.006. The large gain on the left says as much about the simulator as about laundering.</p></div>
+      <p class="note">Adding neighbour information moves the score by <span data-fact="ell_gain"></span>. The large gain on the left says as much about the simulator as about laundering.</p></div>
   </div>
+  <div class="block"><h3>The gain holds on every day tested</h3><div id="c-roll"></div>
+    <p class="note">Both models retrained for each test day in the simulated data, using only earlier days. The two-day test above is not a lucky pick.</p></div>
   <div class="block"><h3>What the network features pick up</h3><div id="c-abl"></div>
     <p class="note">Detectors built to spot loops and shared intermediaries add nothing. The signal is new relationships: first payments between two accounts, and accounts that gain partners quickly. One training run per bar, so differences near 0.01 are noise.</p></div>
 </section>
@@ -78,7 +80,7 @@
   <p>Whole groups of related patterns were removed from training, then the model was tested on exactly those. Alerts are limited to about 1 in 1,000 legitimate payments.</p></div>
   <div class="block"><div id="c-unseen"></div></div>
   <div class="facts">
-    <p><b id="f-none"></b> of laundering outside any named pattern is caught. That is 371 of the 956 cases in the test days, and the model's largest blind spot.</p>
+    <p><b id="f-none"></b> of laundering outside any named pattern is caught. That is <span data-fact="none"></span> of the <span data-fact="test_laundering"></span> cases in the test days, and the model's largest blind spot.</p>
     <p><b id="f-unsup"></b> is the best a detector managed without any labels. In this data, unusual rarely means illegal.</p>
   </div>
 </section>
@@ -90,7 +92,7 @@
     <p class="note" id="n-count"></p></div>
   <div class="pair">
     <div class="block"><h3>Promised and actual share of false alarms</h3><div id="c-fdr"></div>
-      <p class="note">The promise holds when calibration and test payments come from the same day. Two days later, a 10% promise gives 26%.</p></div>
+      <p class="note">The promise holds when calibration and test payments come from the same day. Two days later, a 10% promise gives <span data-fact="fdr_sat"></span>.</p></div>
     <div class="block"><h3>Probability error after step 43</h3><div id="c-ll"></div>
       <p class="note">Log loss, lower is better. A dark market shut down at step 43. Correcting only the base rate does worst, which suggests the illicit transactions themselves changed.</p></div>
   </div>
@@ -100,9 +102,9 @@
   <div class="intro"><h2>What these results cannot tell you</h2></div>
   <ul class="limits">
     <li>The bank data is simulated by IBM. The Bitcoin comparison shows its results may not carry over to a real bank.</li>
-    <li>Hours are assumed: one per account plus three minutes per payment, at most eight.</li>
+    <li>Hours are assumed: one per account plus three minutes per payment, at most eight. Across <span data-fact="sens_n"></span> cost models the order of the three plans held in <span data-fact="sens_ordered"></span>, but the size of the gap changed.</li>
     <li>"Found" uses the simulator's true labels, which a real team would not have.</li>
-    <li>The map holds 650 of the 956 laundering payments in the test days. The rest scored too low to appear.</li>
+    <li>The map holds <span data-fact="cand_laundering"></span> of the <span data-fact="test_laundering"></span> laundering payments in the test days. The rest scored too low to appear.</li>
     <li>The wider intervals in the drift section were added after the first ones failed, so that gain is not a blind test.</li>
     <li>A high score is a reason to look, not evidence of a crime.</li>
   </ul>

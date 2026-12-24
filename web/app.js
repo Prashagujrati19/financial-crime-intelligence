@@ -173,6 +173,12 @@ const S = data.summary, C = data.calibration_elliptic, F = data.fdr.real;
 const score = (rows, names) => names.map(([id, name]) => { const r = rows.find(q => q.model === id); return { name, v: r.ap, lo: r.ap_ci[0], hi: r.ap_ci[1] }; });
 chart.dots("c-aml", "Average precision by model on simulated bank data", score(S.aml, [["xgb|format only", "Payment format only"], ["xgb|transaction", "Payment details"], ["xgb|+ account history", "+ account history"], ["xgb|+ graph", "+ network features"], ["gnn|temporal attention", "Graph neural network"]]), 3);
 chart.dots("c-ell", "Average precision by model on real Bitcoin data", score(S.elliptic.all, [["xgb|local", "Transaction details"], ["xgb|local + neighbours", "+ neighbour features"], ["sage|local", "Graph neural network"]]), 1);
+for (const n of document.querySelectorAll("[data-fact]")) n.textContent = data.facts[n.dataset.fact];
+const top = Math.ceil(Math.max(...data.rolling.map(r => r.graph)) * 4) / 4;
+chart.lines("c-roll", "Average precision on each test day, with and without network features", [
+  { name: "With network features", color: "var(--blue)", points: data.rolling.map(r => [r.day, r.graph]) },
+  { name: "Account history only", color: "var(--rest)", points: data.rolling.map(r => [r.day, r.history]) }],
+  { xName: "Test day, September 2022", xTicks: data.rolling.map(r => r.day), yTicks: Array.from({ length: top * 4 + 1 }, (_, i) => i / 4), yMax: top, fx: d => `${d} Sep`, fy: v => v.toFixed(2) });
 const full = S.aml.find(r => r.model === "xgb|+ graph").ap_seed_mean;
 chart.bars("c-abl", "Score lost when a feature group is removed", [["pair history", "Earlier payments between the pair"], ["degree and fan rates", "Number and rate of partners"], ["flow-through", "Money passing straight through"], ["reciprocity", "Payments in both directions"], ["motifs", "Loops and shared intermediaries"]].map(([k, name]) => ({ name, v: full - S.ablation[`drop|${k}`] })), "Average precision lost without it");
 const fan = ["FAN-IN", "FAN-OUT", "GATHER-SCATTER", "SCATTER-GATHER"], fams = [...fan, "BIPARTITE", "CYCLE", "RANDOM", "STACK"];
