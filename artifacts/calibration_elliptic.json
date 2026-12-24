@@ -1,0 +1,1067 @@
+{
+ "forget": 1.0,
+ "forget_grid": {
+  "0.05": 0.04775075498928032,
+  "0.1": 0.04750008644297093,
+  "0.25": 0.046604754078450834,
+  "0.5": 0.0455631276147785,
+  "0.75": 0.045086737706102546,
+  "0.9": 0.044916926905562087,
+  "1.0": 0.04482939400246737
+ },
+ "table": [
+  {
+   "method": "raw",
+   "period": "35-42",
+   "log_loss": 0.07661106037456109,
+   "ll_ci": [
+    0.06806800562950217,
+    0.08514032219078503
+   ],
+   "brier": 0.016375097271565286,
+   "ece": 0.012671002633348152,
+   "mean_pred": 0.0967561858654633,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "raw",
+   "period": "43-49",
+   "log_loss": 0.14489331058382576,
+   "ll_ci": [
+    0.12942473414880618,
+    0.16075522582028923
+   ],
+   "brier": 0.030627169209361083,
+   "ece": 0.037680324385811995,
+   "mean_pred": 0.03121346985848563,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "raw",
+   "period": "all",
+   "log_loss": 0.10400178665826551,
+   "ll_ci": [
+    0.0953386046110274,
+    0.11288901124270781
+   ],
+   "brier": 0.022092170159870056,
+   "ece": 0.022108490954948802,
+   "mean_pred": 0.07046439570717539,
+   "observed": 0.06496700659868027
+  },
+  {
+   "method": "static Platt",
+   "period": "35-42",
+   "log_loss": 0.10371629986741306,
+   "ll_ci": [
+    0.09111477600009969,
+    0.11586118624119159
+   ],
+   "brier": 0.022579046183689052,
+   "ece": 0.026504548827377437,
+   "mean_pred": 0.10207471094015762,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "static Platt",
+   "period": "43-49",
+   "log_loss": 0.22354869568690489,
+   "ll_ci": [
+    0.20062442967744942,
+    0.24793081071013304
+   ],
+   "brier": 0.042362847934466895,
+   "ece": 0.05132769696212935,
+   "mean_pred": 0.03530311727584079,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "static Platt",
+   "period": "all",
+   "log_loss": 0.151785839810121,
+   "ll_ci": [
+    0.1383968726387113,
+    0.16509755883173868
+   ],
+   "brier": 0.030515115908191233,
+   "ece": 0.03593001601044501,
+   "mean_pred": 0.07528996907853275,
+   "observed": 0.06496700659868027
+  },
+  {
+   "method": "EM prior (no labels)",
+   "period": "35-42",
+   "log_loss": 0.09793823444858908,
+   "ll_ci": [
+    0.08441900438540782,
+    0.11145760986834911
+   ],
+   "brier": 0.018765289722256776,
+   "ece": 0.01877187160800391,
+   "mean_pred": 0.09370876723966921,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "EM prior (no labels)",
+   "period": "43-49",
+   "log_loss": 0.40415775430903467,
+   "ll_ci": [
+    0.3441140046196902,
+    0.46940895436203467
+   ],
+   "brier": 0.027589833960243015,
+   "ece": 0.02779340886733494,
+   "mean_pred": 0.00652361509831597,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "EM prior (no labels)",
+   "period": "all",
+   "log_loss": 0.2207750628413185,
+   "ll_ci": [
+    0.1976933411662845,
+    0.2512579833513017
+   ],
+   "brier": 0.022305165386288812,
+   "ece": 0.023944723628347753,
+   "mean_pred": 0.05873533518392662,
+   "observed": 0.06496700659868027
+  },
+  {
+   "method": "online Bayes",
+   "period": "35-42",
+   "log_loss": 0.08336357363548741,
+   "ll_ci": [
+    0.07333505960209884,
+    0.09351861501749387
+   ],
+   "brier": 0.0182435873088603,
+   "ece": 0.018189456040440748,
+   "mean_pred": 0.09736097847509242,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "online Bayes",
+   "period": "43-49",
+   "log_loss": 0.13930054192641536,
+   "ll_ci": [
+    0.12434025493769968,
+    0.1549359994166213
+   ],
+   "brier": 0.02948868573700913,
+   "ece": 0.03534353445749879,
+   "mean_pred": 0.029031366674077855,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "online Bayes",
+   "period": "all",
+   "log_loss": 0.1058021163446317,
+   "ll_ci": [
+    0.0965204396631203,
+    0.11487941611311141
+   ],
+   "brier": 0.022754443528958158,
+   "ece": 0.02433309732375861,
+   "mean_pred": 0.06995125357326973,
+   "observed": 0.06496700659868027
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "period": "35-42",
+   "log_loss": 0.08439307474815626,
+   "ll_ci": [
+    0.0747059002920559,
+    0.09430410042182696
+   ],
+   "brier": 0.018895001953267754,
+   "ece": 0.018910680071526503,
+   "mean_pred": 0.09836829333615052,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "period": "43-49",
+   "log_loss": 0.1441266108213566,
+   "ll_ci": [
+    0.12866696334278144,
+    0.16071616595749308
+   ],
+   "brier": 0.03003853613001448,
+   "ece": 0.036385149258559984,
+   "mean_pred": 0.029066600270605307,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "period": "all",
+   "log_loss": 0.10835457179203692,
+   "ll_ci": [
+    0.09880880581991473,
+    0.11760749557047841
+   ],
+   "brier": 0.023365116712710188,
+   "ece": 0.025405981534588742,
+   "mean_pred": 0.07056862797746422,
+   "observed": 0.06496700659868027
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "period": "35-42",
+   "log_loss": 0.09189872048042594,
+   "ll_ci": [
+    0.08080279366832682,
+    0.10316858287864832
+   ],
+   "brier": 0.020118610246986912,
+   "ece": 0.022244224320477436,
+   "mean_pred": 0.0992168989256299,
+   "observed": 0.09155564459581288
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "period": "43-49",
+   "log_loss": 0.14810630499446986,
+   "ll_ci": [
+    0.13194199205738333,
+    0.16517124145514223
+   ],
+   "brier": 0.031077692374563183,
+   "ece": 0.03730457600358848,
+   "mean_pred": 0.029199370048143113,
+   "observed": 0.025272917601315985
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "period": "all",
+   "log_loss": 0.1144458181196228,
+   "ll_ci": [
+    0.10450483991938053,
+    0.12472183522285248
+   ],
+   "brier": 0.024514733953471767,
+   "ece": 0.028617780677528938,
+   "mean_pred": 0.07113008335251927,
+   "observed": 0.06496700659868027
+  }
+ ],
+ "by_step": [
+  {
+   "method": "raw",
+   "step": 35,
+   "log_loss": 0.040132780081515246,
+   "mean_pred": 0.14431216914413703,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "raw",
+   "step": 36,
+   "log_loss": 0.028362975410693443,
+   "mean_pred": 0.04180280317209412,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "raw",
+   "step": 37,
+   "log_loss": 0.11575986959793433,
+   "mean_pred": 0.059670387737800826,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "raw",
+   "step": 38,
+   "log_loss": 0.08436249567758332,
+   "mean_pred": 0.14337942888005514,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "raw",
+   "step": 39,
+   "log_loss": 0.05161702644957719,
+   "mean_pred": 0.08413403637731638,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "raw",
+   "step": 40,
+   "log_loss": 0.15111603407418142,
+   "mean_pred": 0.08669950080282593,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "raw",
+   "step": 41,
+   "log_loss": 0.053723753216391064,
+   "mean_pred": 0.11334920709199098,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "raw",
+   "step": 42,
+   "log_loss": 0.10967501654679875,
+   "mean_pred": 0.10680108291236208,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "raw",
+   "step": 43,
+   "log_loss": 0.0931560742952749,
+   "mean_pred": 0.02230943926698426,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "raw",
+   "step": 44,
+   "log_loss": 0.11089961910480624,
+   "mean_pred": 0.051921509235563476,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "raw",
+   "step": 45,
+   "log_loss": 0.052858334475411786,
+   "mean_pred": 0.03136236242279502,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "raw",
+   "step": 46,
+   "log_loss": 0.047276668960031215,
+   "mean_pred": 0.03124105901486146,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "raw",
+   "step": 47,
+   "log_loss": 0.1434116104800991,
+   "mean_pred": 0.016076983056960287,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "raw",
+   "step": 48,
+   "log_loss": 0.3630699225418808,
+   "mean_pred": 0.01455393227384744,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "raw",
+   "step": 49,
+   "log_loss": 0.5762673979335293,
+   "mean_pred": 0.030588890021342095,
+   "observed": 0.11764705882352941
+  },
+  {
+   "method": "static Platt",
+   "step": 35,
+   "log_loss": 0.046831167009509074,
+   "mean_pred": 0.14830224642997333,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "static Platt",
+   "step": 36,
+   "log_loss": 0.042289165401108796,
+   "mean_pred": 0.045937252494503984,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "static Platt",
+   "step": 37,
+   "log_loss": 0.14515207378957715,
+   "mean_pred": 0.06028825264207538,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "static Platt",
+   "step": 38,
+   "log_loss": 0.11455244884620618,
+   "mean_pred": 0.1516712682592829,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "static Platt",
+   "step": 39,
+   "log_loss": 0.07008816679685155,
+   "mean_pred": 0.09333694542116094,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "static Platt",
+   "step": 40,
+   "log_loss": 0.21124173753537967,
+   "mean_pred": 0.09233087887995271,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "static Platt",
+   "step": 41,
+   "log_loss": 0.06683204489607689,
+   "mean_pred": 0.11918675379589931,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "static Platt",
+   "step": 42,
+   "log_loss": 0.1518570230910949,
+   "mean_pred": 0.11134678037084536,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "static Platt",
+   "step": 43,
+   "log_loss": 0.12826090143597,
+   "mean_pred": 0.019496079389521886,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "static Platt",
+   "step": 44,
+   "log_loss": 0.17829999530249288,
+   "mean_pred": 0.06281075546865102,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "static Platt",
+   "step": 45,
+   "log_loss": 0.08488075579521742,
+   "mean_pred": 0.03552903562087017,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "static Platt",
+   "step": 46,
+   "log_loss": 0.10239212760163573,
+   "mean_pred": 0.039916065632298214,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "static Platt",
+   "step": 47,
+   "log_loss": 0.21374014359886276,
+   "mean_pred": 0.013622041584351855,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "static Platt",
+   "step": 48,
+   "log_loss": 0.5418047084038686,
+   "mean_pred": 0.013014990931020154,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "static Platt",
+   "step": 49,
+   "log_loss": 0.888488705343703,
+   "mean_pred": 0.04196408692673881,
+   "observed": 0.11764705882352941
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 35,
+   "log_loss": 0.04491909754238693,
+   "mean_pred": 0.14677230823721266,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 36,
+   "log_loss": 0.011576966649136187,
+   "mean_pred": 0.026142691703357365,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 37,
+   "log_loss": 0.17472463589388168,
+   "mean_pred": 0.05410621059404565,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 38,
+   "log_loss": 0.11398978529445762,
+   "mean_pred": 0.15046557745754852,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 39,
+   "log_loss": 0.05470159433740701,
+   "mean_pred": 0.08168965877516007,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 40,
+   "log_loss": 0.21604615470693705,
+   "mean_pred": 0.08157509277489293,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 41,
+   "log_loss": 0.060470085329114534,
+   "mean_pred": 0.1141550392982475,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 42,
+   "log_loss": 0.15307440262656707,
+   "mean_pred": 0.1061627497573881,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 43,
+   "log_loss": 0.3859981513705067,
+   "mean_pred": 5.937575511940618e-09,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 44,
+   "log_loss": 0.12852672770548776,
+   "mean_pred": 0.015403452517502792,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 45,
+   "log_loss": 0.045053466434822935,
+   "mean_pred": 0.0024219293507108633,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 46,
+   "log_loss": 0.042241505571921086,
+   "mean_pred": 0.016284116938044844,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 47,
+   "log_loss": 0.6104519813041962,
+   "mean_pred": 1.1039114504437009e-08,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 48,
+   "log_loss": 1.7157075851046986,
+   "mean_pred": 2.2071687232196636e-08,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "EM prior (no labels)",
+   "step": 49,
+   "log_loss": 1.1757826232262611,
+   "mean_pred": 0.009590391471958082,
+   "observed": 0.11764705882352941
+  },
+  {
+   "method": "online Bayes",
+   "step": 35,
+   "log_loss": 0.046831167009509074,
+   "mean_pred": 0.14830224642997333,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "online Bayes",
+   "step": 36,
+   "log_loss": 0.03527163961531722,
+   "mean_pred": 0.04288633194714113,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "online Bayes",
+   "step": 37,
+   "log_loss": 0.14795213359805695,
+   "mean_pred": 0.056621789704336074,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "online Bayes",
+   "step": 38,
+   "log_loss": 0.094423454164379,
+   "mean_pred": 0.14664617213400494,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "online Bayes",
+   "step": 39,
+   "log_loss": 0.051674257292366944,
+   "mean_pred": 0.08626854147666126,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "online Bayes",
+   "step": 40,
+   "log_loss": 0.16635376969335386,
+   "mean_pred": 0.08403124409969058,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "online Bayes",
+   "step": 41,
+   "log_loss": 0.05289740180327951,
+   "mean_pred": 0.11421405303225854,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "online Bayes",
+   "step": 42,
+   "log_loss": 0.11218420890595199,
+   "mean_pred": 0.10569242993423261,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "online Bayes",
+   "step": 43,
+   "log_loss": 0.0935499968204344,
+   "mean_pred": 0.022120394516233054,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "online Bayes",
+   "step": 44,
+   "log_loss": 0.11005898792439231,
+   "mean_pred": 0.051540338089705505,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "online Bayes",
+   "step": 45,
+   "log_loss": 0.04755599703583318,
+   "mean_pred": 0.027320551701513162,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "online Bayes",
+   "step": 46,
+   "log_loss": 0.03873501575070564,
+   "mean_pred": 0.02595851810846617,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "online Bayes",
+   "step": 47,
+   "log_loss": 0.14241926509020963,
+   "mean_pred": 0.013057258929940854,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "online Bayes",
+   "step": 48,
+   "log_loss": 0.3584817465991131,
+   "mean_pred": 0.012942384160795193,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "online Bayes",
+   "step": 49,
+   "log_loss": 0.5320558275640377,
+   "mean_pred": 0.026983126147810628,
+   "observed": 0.11764705882352941
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 35,
+   "log_loss": 0.04776706829708629,
+   "mean_pred": 0.149307638275919,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 36,
+   "log_loss": 0.04229544698285495,
+   "mean_pred": 0.04594819852946584,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 37,
+   "log_loss": 0.14185933245853816,
+   "mean_pred": 0.05912695730405993,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 38,
+   "log_loss": 0.10336536620536896,
+   "mean_pred": 0.14552982897153452,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 39,
+   "log_loss": 0.052254876564846384,
+   "mean_pred": 0.08536411721826594,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 40,
+   "log_loss": 0.1658527295840028,
+   "mean_pred": 0.08699364443603554,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 41,
+   "log_loss": 0.049742853617522606,
+   "mean_pred": 0.11214935169196391,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 42,
+   "log_loss": 0.11069431474681882,
+   "mean_pred": 0.10703607740111558,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 43,
+   "log_loss": 0.09526684192548208,
+   "mean_pred": 0.01912724352110227,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 44,
+   "log_loss": 0.11142659765090589,
+   "mean_pred": 0.05166233052331567,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 45,
+   "log_loss": 0.052202438123757064,
+   "mean_pred": 0.030984475879102687,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 46,
+   "log_loss": 0.04067715268519071,
+   "mean_pred": 0.027396811729819885,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 47,
+   "log_loss": 0.14259996316418302,
+   "mean_pred": 0.013374853394455051,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 48,
+   "log_loss": 0.3699970250484334,
+   "mean_pred": 0.011868505865818004,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "online Bayes, labels 2 steps late",
+   "step": 49,
+   "log_loss": 0.5638022667357897,
+   "mean_pred": 0.024633397664930622,
+   "observed": 0.11764705882352941
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 35,
+   "log_loss": 0.041621289168383604,
+   "mean_pred": 0.1478335117691088,
+   "observed": 0.13571961222967935
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 36,
+   "log_loss": 0.043024475520384436,
+   "mean_pred": 0.046066276245452946,
+   "observed": 0.019320843091334895
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 37,
+   "log_loss": 0.14075061868769081,
+   "mean_pred": 0.06098567138883937,
+   "observed": 0.08032128514056225
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 38,
+   "log_loss": 0.11358496998995417,
+   "mean_pred": 0.1516668669258302,
+   "observed": 0.14682539682539683
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 39,
+   "log_loss": 0.062234059127584604,
+   "mean_pred": 0.08995710039859177,
+   "observed": 0.06846999154691462
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 40,
+   "log_loss": 0.19773066708669,
+   "mean_pred": 0.08344027863395206,
+   "observed": 0.09248554913294797
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 41,
+   "log_loss": 0.05299958055016001,
+   "mean_pred": 0.11427729349968849,
+   "observed": 0.10247349823321555
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 42,
+   "log_loss": 0.12028350659280526,
+   "mean_pred": 0.10756639910793303,
+   "observed": 0.11095636025998143
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 43,
+   "log_loss": 0.10221804259523606,
+   "mean_pred": 0.016264558407571156,
+   "observed": 0.017518248175182483
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 44,
+   "log_loss": 0.11448517653408333,
+   "mean_pred": 0.052486558336933636,
+   "observed": 0.01508485229415462
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 45,
+   "log_loss": 0.05241463175395374,
+   "mean_pred": 0.028856781945104014,
+   "observed": 0.004095004095004095
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 46,
+   "log_loss": 0.04842372470458648,
+   "mean_pred": 0.031536372209688385,
+   "observed": 0.0028089887640449437
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 47,
+   "log_loss": 0.14301246220496444,
+   "mean_pred": 0.016133212622164862,
+   "observed": 0.026004728132387706
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 48,
+   "log_loss": 0.3646487246667748,
+   "mean_pred": 0.013155138966445578,
+   "observed": 0.07643312101910828
+  },
+  {
+   "method": "online Bayes, labels 4 steps late",
+   "step": 49,
+   "log_loss": 0.5819079360758952,
+   "mean_pred": 0.02507317663798664,
+   "observed": 0.11764705882352941
+  }
+ ],
+ "counts": [
+  {
+   "step": 35,
+   "observed": 182,
+   "n": 1341,
+   "lo": 192.0,
+   "hi": 206.0,
+   "static_lo": 192.0,
+   "static_hi": 206.0,
+   "re_lo": 189.0,
+   "re_hi": 212.0,
+   "tau": 0.4
+  },
+  {
+   "step": 36,
+   "observed": 33,
+   "n": 1708,
+   "lo": 64.0,
+   "hi": 83.0,
+   "static_lo": 69.0,
+   "static_hi": 88.0,
+   "re_lo": 49.0,
+   "re_hi": 111.0,
+   "tau": 0.7500000000000001
+  },
+  {
+   "step": 37,
+   "observed": 40,
+   "n": 498,
+   "lo": 26.0,
+   "hi": 31.0,
+   "static_lo": 27.0,
+   "static_hi": 33.0,
+   "re_lo": 24.0,
+   "re_hi": 38.0,
+   "tau": 1.2000000000000002
+  },
+  {
+   "step": 38,
+   "observed": 111,
+   "n": 756,
+   "lo": 106.0,
+   "hi": 116.0,
+   "static_lo": 110.0,
+   "static_hi": 119.0,
+   "re_lo": 97.0,
+   "re_hi": 135.0,
+   "tau": 1.2000000000000002
+  },
+  {
+   "step": 39,
+   "observed": 81,
+   "n": 1183,
+   "lo": 93.0,
+   "hi": 111.0,
+   "static_lo": 102.0,
+   "static_hi": 119.0,
+   "re_lo": 74.0,
+   "re_hi": 161.0,
+   "tau": 1.0
+  },
+  {
+   "step": 40,
+   "observed": 112,
+   "n": 1211,
+   "lo": 93.0,
+   "hi": 111.0,
+   "static_lo": 104.0,
+   "static_hi": 120.0,
+   "re_lo": 75.0,
+   "re_hi": 161.0,
+   "tau": 1.0
+  },
+  {
+   "step": 41,
+   "observed": 116,
+   "n": 1132,
+   "lo": 121.0,
+   "hi": 138.0,
+   "static_lo": 128.0,
+   "static_hi": 142.0,
+   "re_lo": 102.0,
+   "re_hi": 177.0,
+   "tau": 0.7500000000000001
+  },
+  {
+   "step": 42,
+   "observed": 239,
+   "n": 2154,
+   "lo": 216.0,
+   "hi": 239.0,
+   "static_lo": 230.0,
+   "static_hi": 249.0,
+   "re_lo": 186.0,
+   "re_hi": 301.0,
+   "tau": 0.8
+  },
+  {
+   "step": 43,
+   "observed": 24,
+   "n": 1370,
+   "lo": 21.0,
+   "hi": 40.0,
+   "static_lo": 19.0,
+   "static_hi": 35.0,
+   "re_lo": 10.0,
+   "re_hi": 81.0,
+   "tau": 0.7000000000000001
+  },
+  {
+   "step": 44,
+   "observed": 24,
+   "n": 1591,
+   "lo": 68.0,
+   "hi": 97.0,
+   "static_lo": 84.0,
+   "static_hi": 116.0,
+   "re_lo": 35.0,
+   "re_hi": 180.0,
+   "tau": 0.6500000000000001
+  },
+  {
+   "step": 45,
+   "observed": 5,
+   "n": 1221,
+   "lo": 25.0,
+   "hi": 42.0,
+   "static_lo": 34.0,
+   "static_hi": 53.0,
+   "re_lo": 11.0,
+   "re_hi": 84.0,
+   "tau": 0.7000000000000001
+  },
+  {
+   "step": 46,
+   "observed": 2,
+   "n": 712,
+   "lo": 13.0,
+   "hi": 24.049999999999727,
+   "static_lo": 23.0,
+   "static_hi": 34.0,
+   "re_lo": 6.0,
+   "re_hi": 45.0,
+   "tau": 0.8
+  },
+  {
+   "step": 47,
+   "observed": 22,
+   "n": 846,
+   "lo": 6.0,
+   "hi": 17.0,
+   "static_lo": 7.0,
+   "static_hi": 16.0,
+   "re_lo": 2.0,
+   "re_hi": 42.0,
+   "tau": 0.9500000000000001
+  },
+  {
+   "step": 48,
+   "observed": 36,
+   "n": 471,
+   "lo": 3.0,
+   "hi": 10.0,
+   "static_lo": 3.94999999999996,
+   "static_hi": 9.0,
+   "re_lo": 1.0,
+   "re_hi": 21.0,
+   "tau": 0.9000000000000001
+  },
+  {
+   "step": 49,
+   "observed": 56,
+   "n": 476,
+   "lo": 8.0,
+   "hi": 18.0,
+   "static_lo": 15.0,
+   "static_hi": 25.0,
+   "re_lo": 3.0,
+   "re_hi": 41.0,
+   "tau": 0.9500000000000001
+  }
+ ],
+ "coverage": {
+  "online": 0.2,
+  "static": 0.26666666666666666,
+  "online + step effect": 0.4666666666666667
+ }
+}
