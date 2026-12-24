@@ -39,7 +39,7 @@ LABELS = {
 
 def main():
     (SPACE / "data").mkdir(parents=True, exist_ok=True)
-    d, c, acct, cost = load_candidates()
+    d, c, acct, cost, _ = load_candidates()
     cols = FEATURE_SETS["+ graph"]
     X = pd.read_parquet(PROCESSED / "aml_features.parquet", columns=cols + ["split"])
     X = X[X["split"] == "test"].reset_index(drop=True)[cols]
@@ -56,7 +56,7 @@ def main():
         "why": ["; ".join(f"{LABELS[cols[j]]} ({phi[i, j]:+.1f})" for j in top[i]) for i in range(len(c))]})
     out.to_parquet(SPACE / "data" / "candidates.parquet")
     pd.DataFrame({"account": names[acct], "hours": cost.astype(np.float32)}).to_parquet(SPACE / "data" / "accounts.parquet")
-    for f in ("summary", "calibration_elliptic", "calibration_aml", "fdr", "cases"):
+    for f in ("summary", "calibration_elliptic", "calibration_aml", "fdr", "cases", "rolling", "cost_sensitivity"):
         json.loads((ARTIFACTS / f"{f}.json").read_text())   # fail here rather than in the app
         shutil.copy(ARTIFACTS / f"{f}.json", SPACE / "data" / f"{f}.json")
     shutil.copy(ROOT / "src" / "shadow" / "coverage.py", SPACE / "coverage.py")

@@ -32,11 +32,35 @@ def load_candidates():
     c = d.nlargest(N_CAND, "p").reset_index(drop=True)
     codes, acct = pd.factorize(np.r_[c["src"], c["dst"]])
     c["a"], c["b"] = codes[:len(c)], codes[len(c):]
-    return d, c, acct, account_costs(activity.reindex(acct).to_numpy())
+    n_tx = activity.reindex(acct).to_numpy()
+    return d, c, acct, account_costs(n_tx), n_tx
+
+
+# Cost assumptions the conclusion is checked against: hours per account and minutes per payment.
+# The eight-hour cap is left alone: few flagged accounts reach it, so varying it changes almost nothing.
+COST_GRID = [(b, m) for b in (0.5, 1.0, 2.0) for m in (0, 3, 6)]
+
+
+def plans_found(src, dst, p, y, cost, budget):
+    """Laundering payments found by the three rankings under one cost model."""
+    n = len(cost)
+    add = np.bincount(src, p, n) + np.bincount(dst, np.where(src == dst, 0, p), n)
+    top = np.zeros(n)
+    np.maximum.at(top, src, p)
+    np.maximum.at(top, dst, p)
+    sel = {"risk": rank_fill(np.argsort(-top), cost, budget), "value": rank_fill(np.argsort(-add / cost), cost, budget),
+           "overlap": greedy_coverage(src, dst, p, cost, budget)}
+    return {k: int(y[covered(s, src, dst)].sum()) for k, s in sel.items()}
+
+
+def sensitivity(src, dst, p, y, n_tx, budget=200):
+    rows = [dict(base=b, minutes=m, **plans_found(src, dst, p, y, account_costs(n_tx, b, m / 60), budget)) for b, m in COST_GRID]
+    (ARTIFACTS / "cost_sensitivity.json").write_text(json.dumps(rows, indent=1))
+    return rows
 
 
 def main():
-    d, c, acct, cost = load_candidates()
+    d, c, acct, cost, n_tx = load_candidates()
     src, dst, p, y = c["a"].to_numpy(), c["b"].to_numpy(), c["p"].to_numpy(float), c["label"].to_numpy()
     usd = np.minimum(c["usd"].to_numpy(), 1e6)   # capped so that a single huge payment cannot decide everything
     n = len(cost)
@@ -67,6 +91,8 @@ def main():
                                  gap=gap if k.startswith("exact") else None))
     t = pd.DataFrame(rows)
     (ARTIFACTS / "cases.json").write_text(json.dumps(rows, indent=1))
+    s = pd.DataFrame(sensitivity(src, dst, p, y, n_tx))
+    print("cost models where overlap >= value >= risk:", int(((s.overlap >= s.value) & (s.value >= s.risk)).sum()), "of", len(s))
     print(t.drop(columns=["available"]).round(3).to_string())
 
 
