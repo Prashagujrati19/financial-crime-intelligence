@@ -27,7 +27,18 @@ FDR = {"same": "same day, random split", "fri": "next days: 9 Sept", "sat": "nex
 
 
 class D(dict):
+    """A dict read with dots. A key named like a dict method would return the method, so it is refused."""
     __getattr__ = dict.__getitem__
+
+    def __init__(self, *a, **k):
+        super().__init__()
+        for key, value in dict(*a, **k).items():
+            setattr(self, key, value)
+
+    def __setattr__(self, key, value):
+        if hasattr(dict, str(key)):
+            raise KeyError(f"rename {key!r}: the name belongs to dict")
+        self[key] = value
 
 
 def load(name, folder=ARTIFACTS):
@@ -99,14 +110,25 @@ def context():
         tune[n] = dict(best=ell["best"][k], trials=ell["trials"][k])
     c.t_tune = table(["Model", "Default", "Best of 8", "Chosen settings"],
                      [[n, f"{t['trials'][0]['val_ap']:.3f}", f"{max(x['val_ap'] for x in t['trials']):.3f}", settings(t["best"])] for n, t in tune.items()])
-    c.n_configs = len(tune["Temporal graph network"]["trials"])
-    c.gnn = D(tune["Temporal graph network"]["best"])
+    G = tune["Temporal graph network"]
+    c.n_configs = len(G["trials"])
+    c.gnn = D(G["best"])
+    short = sorted(G["trials"], key=lambda t: -t["val_ap"])
+    full = lambda f: "diverged" if "failed" in f else f"{f['val_ap']:.3f}"
+    c.t_gnn = table(["Finalist", "Settings", "After 10 epochs", "After 30 epochs"],
+                    [[i + 1, settings(f), f"{s['val_ap']:.3f}", f"**{full(f)}**" if settings(f) == settings(G["best"]) else full(f)]
+                     for i, (s, f) in enumerate(zip(short, G["finalists"]))])
+    lead = G["finalists"][0]
+    c.gnn_note = ("The setting that led after 10 epochs diverged when trained in full." if "failed" in lead else
+                  "The setting that led after 10 epochs was also the best in full." if settings(lead) == settings(G["best"]) else
+                  "The setting that led after 10 epochs was overtaken when trained in full.")
+    c.gnn_default = settings(G["best"]) == settings(G["trials"][0])
 
     # day by day
     c.t_roll = table(["Test day", "Payments", "Laundering", "+ account history", "+ graph features", "Gain (95% CI)"],
                      [[f"{r.weekday[:3]} {r.day} Sept", f"{r.payments:,}", r.laundering, f"{r.history:.3f}", f"{r.graph:.3f}",
                        f"{signed(r.gain)} ({signed(r.gain_ci[0])} to {signed(r.gain_ci[1])})"] for r in roll.itertuples()])
-    c.roll = D(lo=roll["gain"].min(), hi=roll["gain"].max(), days=len(roll), clear=int((roll["gain_ci"].str[0] > 0).sum()))
+    c.roll = D(lo=roll["gain"].min(), hi=roll["gain"].max(), days=len(roll), nonzero=int((roll["gain_ci"].str[0] > 0).sum()))
 
     # unseen patterns
     U, un, fam = S["unseen"], S["unsupervised"], FAN + CHAIN
@@ -150,10 +172,42 @@ def context():
     cand = pd.read_parquet(ROOT / "space" / "data" / "candidates.parquet", columns=["laundering"])
     c.cases = D(greedy_short=1 - min(exp[g, b, "greedy, overlap-aware"] / exp[g, b, "exact, overlap-aware"] for g, b, p in exp if p.startswith("exact")),
                 n_cand=len(cand), cand_laundering=int(cand["laundering"].sum()))
+    ratio, price = sens.overlap / sens.risk, sens.base + sens.minutes / 60
     c.sens = D(n=len(sens), ordered=int(((sens.overlap >= sens.value) & (sens.value >= sens.risk)).sum()),
-               lo=(sens.overlap / sens.risk).min(), hi=(sens.overlap / sens.risk).max(),
-               v_lo=(sens.overlap / sens.value - 1).min(), v_hi=(sens.overlap / sens.value - 1).max())
+               lo=ratio.min(), hi=ratio.max(), v_lo=(sens.overlap / sens.value - 1).min(), v_hi=(sens.overlap / sens.value - 1).max())
+
+    # Sentences in the templates that state a direction or a size. If a result stops supporting one, fail here
+    # so that the sentence gets rewritten, not silently published.
+    late = lambda m: ll[m, "43-49"]
+    c.claims = {
+        "network features more than double average precision": c.aml.graph.ap > 2 * c.aml.hist.ap,
+        "XGBoost with graph features is ahead of the graph network": c.d.graph_gnn.d > 0,
+        "neighbour features add almost nothing on Bitcoin": abs(c.ed.xgb.d) < 0.03,
+        "GraphSAGE is below XGBoost on Bitcoin": c.ed.sage_xgb.hi < 0,
+        "the pattern detectors contribute nothing": abs(c.abl.motifs) < 0.015,
+        "held-out groups are caught less often than seen ones": c.u.out_hi < c.u.seen_lo,
+        "the cap holds on the same day and fails on Saturday": real[FDR["same"], 0.1] < 0.13 and real[FDR["sat"], 0.1] > 0.2,
+        "a shift raises the simulated false-alarm share": c.sim(0.5) > 1.5 * c.sim(0),
+        "calibrating once did not help late": late("static Platt") > late("raw"),
+        "the label-free correction failed late": late("EM prior (no labels)") > late("raw"),
+        "updating every step is best late": late("online Bayes") == min(late(m) for m in CAL),
+        "average precision falls after step 43": c.ell.late.xgb_nb.ap < c.ell.early.xgb_nb.ap - 0.1,
+        "intervals are too narrow, and the step effect widens them": c.cov.online < c.cov.re < 0.9,
+        "the overlap-aware plan finds about twice as much as risk ranking": 1.7 < found["greedy, overlap-aware", 200] / found["highest risk first", 200] < 2.3,
+        "most of the planning gain comes from value per hour": found["value per hour", 200] - found["highest risk first", 200]
+                                                               > found["greedy, overlap-aware", 200] - found["value per hour", 200] > 0,
+        "greedy is close to the optimum": c.cases.greedy_short < 0.02,
+        "plain knapsack is no better than a simple ranking": all(found["plain knapsack", b] <= found["value per hour", b] * 1.02 for b in (50, 100, 200, 400)),
+        "the advantage is smallest under the cheapest costs and largest under the dearest": ratio.idxmin() == price.idxmin() and ratio.idxmax() == price.idxmax(),
+        "the day-by-day gain is clear on every day": c.roll.nonzero == c.roll.days,
+    }
     return c
+
+
+def check(ctx):
+    broken = [k for k, ok in ctx.claims.items() if not ok]
+    if broken:
+        raise AssertionError("The results no longer support these sentences in docs/templates: " + "; ".join(broken))
 
 
 def render(text, ctx):
@@ -164,6 +218,7 @@ def render(text, ctx):
 
 def documents():
     ctx = context()
+    check(ctx)
     return {out: render((TEMPLATES / name).read_text(encoding="utf8"), ctx) for name, out in OUTPUTS.items()}
 
 

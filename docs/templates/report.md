@@ -53,9 +53,16 @@ positive, so $\log(n_{\text{sampled}}/n_{\text{all}})$ is added to its logit to 
 ### Tuning
 
 Every model got the same search budget: [[n_configs]] settings, the hand-set default plus random draws, compared by average precision on the
-validation period only. Graph network candidates trained for 10 epochs; the chosen setting was then trained for 30.
+validation period only.
 
 [[t_tune]]
+
+The graph network is too slow to train every candidate in full. All [[n_configs]] trained for 10 epochs, which is what the table shows for it,
+and the best three were then trained for the full 30. The choice was made among those full runs, and a run whose loss diverged was rejected.
+
+[[t_gnn]]
+
+[[gnn_note]] A short run is a cheap screen, not a reliable ranking.
 
 ### Results on AMLworld (test days)
 
@@ -73,7 +80,7 @@ The main test covers two days. To check that the result is not specific to them,
 
 [[t_roll]]
 
-The interval excludes zero on [[roll.clear]] of [[roll.days]] days. Settings were tuned once on the main split, so the folds that test on or before 7 September are
+The interval excludes zero on [[roll.nonzero]] of [[roll.days]] days. Settings were tuned once on the main split, so the folds that test on or before 7 September are
 not blind to them.
 
 ### Results on Elliptic (steps 35 to 49)
@@ -174,7 +181,8 @@ The data has no investigation costs, so the hours are assumed: one per account p
 rankings were compared again at 200 hours under [[sens.n]] cost models: 0.5, 1 or 2 hours per account, combined with 0, 3 or 6 minutes per payment.
 The order overlap-aware, then value per hour, then risk first held in [[sens.ordered]] of [[sens.n]]. The size of the advantage does depend on the costs:
 the overlap-aware plan found between [[sens.lo|.1f]] and [[sens.hi|.1f]] times as much as ranking by risk, and between [[sens.v_lo|+.0%]] and [[sens.v_hi|+.0%]] relative to
-value per hour. The advantage over risk ranking is smallest when every account costs the same, because then cost no longer separates the plans.
+value per hour. The advantage over risk ranking is smallest under the cheapest cost model, where the budget covers most worthwhile accounts
+in any order, and largest under the most expensive one.
 
 ## 8. Limits
 
@@ -183,8 +191,8 @@ value per hour. The advantage over risk ranking is smallest when every account c
 - The planner considers the [[cases.n_cand|,d]] highest-scored payments, which contain [[cases.cand_laundering]] of the [[n.test_laundering]] laundering cases.
 - All bank data spans ten days. The day-by-day test shows stability within them, not over months.
 - Elliptic metrics cover labelled transactions only, and those were not labelled at random.
-- The search was small: [[n_configs]] settings per model, with graph network candidates trained for 10 of 30 epochs. A larger search could change
-  the order of the two best models.
+- The search was small: [[n_configs]] settings per model, and only three graph network settings were trained in full. A larger search could
+  change the order of the two best models.
 - A score is a reason to look, not evidence of a crime.
 
 ## References
