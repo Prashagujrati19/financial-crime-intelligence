@@ -1,12 +1,12 @@
 {
- "selected_on": "average precision on the validation day, 7 Sept, after 10 epochs",
+ "selected_on": "average precision on the validation day, 7 Sept: 10 epochs for every setting, then 30 epochs for the best 3",
  "best": {
   "dim": 64,
-  "k1": 12,
-  "k2": 2,
-  "lr": 0.006,
-  "wd": 0.01,
-  "dropout": 0.0
+  "k1": 8,
+  "k2": 4,
+  "lr": 0.003,
+  "wd": 0.001,
+  "dropout": 0.1
  },
  "trials": [
   {
@@ -80,6 +80,37 @@
    "wd": 0.001,
    "dropout": 0.0,
    "val_ap": 0.45069
+  }
+ ],
+ "finalists": [
+  {
+   "dim": 64,
+   "k1": 12,
+   "k2": 2,
+   "lr": 0.006,
+   "wd": 0.01,
+   "dropout": 0.0,
+   "failed": "loss diverged in epoch 19",
+   "val_ap": -1.0
+  },
+  {
+   "dim": 64,
+   "k1": 8,
+   "k2": 4,
+   "lr": 0.006,
+   "wd": 0.001,
+   "dropout": 0.1,
+   "failed": "loss diverged in epoch 11",
+   "val_ap": -1.0
+  },
+  {
+   "dim": 64,
+   "k1": 8,
+   "k2": 4,
+   "lr": 0.003,
+   "wd": 0.001,
+   "dropout": 0.1,
+   "val_ap": 0.55034
   }
  ]
 }

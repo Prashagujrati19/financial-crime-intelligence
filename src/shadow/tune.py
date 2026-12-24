@@ -4,7 +4,12 @@ Each search tries N_CONFIGS settings: the hand-set default first, then random dr
 The winner is chosen by average precision on the validation period only and written
 to configs/, where every later step reads it. Test data never influences a setting.
 
-Usage: python -m shadow.tune xgb "<feature set>" | gnn | elliptic
+The graph network is too slow to train every candidate in full. All candidates train for a
+third of the epochs, then the best three train in full and the winner is chosen among those.
+A setting that looks best in a short run can diverge in a full one, so the short runs alone
+are not trusted. A run whose loss diverges is rejected whatever its score.
+
+Usage: python -m shadow.tune xgb "<feature set>" | gnn | gnn finalists | elliptic
 """
 import json
 import sys
@@ -20,7 +25,7 @@ XGB_SPACE = dict(learning_rate=[0.03, 0.05, 0.08, 0.15], max_depth=[4, 6, 7, 9, 
                  subsample=[0.6, 0.8, 1.0], colsample_bytree=[0.5, 0.8, 1.0], reg_lambda=[1.0, 5.0, 20.0])
 GNN_SPACE = dict(dim=[32, 64, 96], k1=[4, 8, 12], k2=[2, 4], lr=[1e-3, 3e-3, 6e-3], wd=[1e-4, 1e-3, 1e-2],
                  dropout=[0.0, 0.1, 0.3])
-GNN_SEARCH_EPOCHS = 10   # final models train for 30
+GNN_SEARCH_EPOCHS, GNN_FULL_EPOCHS, GNN_FINALISTS = 10, 30, 3   # short runs for all, full runs for the best three
 ELL_XGB_SPACE = dict(learning_rate=[0.02, 0.05, 0.1], max_depth=[4, 6, 8, 10], subsample=[0.6, 0.8, 1.0],
                      colsample_bytree=[0.3, 0.5, 0.8], min_child_weight=[1, 5], reg_lambda=[1.0, 5.0, 20.0])
 # GraphSAGE runs full-batch on 203,769 nodes: widths above 128 do not fit a 4 GB GPU.
@@ -49,9 +54,9 @@ def search(configs, evaluate, label):
     return {k: v for k, v in best.items() if k != "val_ap"}, trials
 
 
-def save(name, best, trials, note):
+def save(name, best, trials, note, **more):
     CONFIGS.mkdir(exist_ok=True)
-    (CONFIGS / f"{name}.json").write_text(json.dumps(dict(selected_on=note, best=best, trials=trials), indent=1) + "\n")
+    (CONFIGS / f"{name}.json").write_text(json.dumps(dict(selected_on=note, best=best, trials=trials, **more), indent=1) + "\n")
 
 
 def tune_xgb(name):
@@ -70,19 +75,31 @@ def tune_xgb(name):
     save(f"xgb_{list(FEATURE_SETS).index(name)}", best, trials, "average precision on the validation day, 7 Sept")
 
 
-def tune_gnn():
+def tune_gnn(reuse_short_runs=False):
     import torch
     from .temporal_gnn import DEFAULT, main
 
-    def evaluate(c):
-        try:
-            return main(0, GNN_SEARCH_EPOCHS, c, search=True), {}
-        except torch.OutOfMemoryError:
-            return -1.0, {"failed": "out of GPU memory"}
-        finally:
-            torch.cuda.empty_cache()
-    best, trials = search(draws(GNN_SPACE, DEFAULT), evaluate, "gnn")
-    save("gnn", best, trials, f"average precision on the validation day, 7 Sept, after {GNN_SEARCH_EPOCHS} epochs")
+    def evaluate(epochs, last_only):
+        def run(c):
+            try:
+                return main(0, epochs, c, search=True, last_only=last_only), {}
+            except torch.OutOfMemoryError:
+                return -1.0, {"failed": "out of GPU memory"}
+            except FloatingPointError as e:
+                return -1.0, {"failed": str(e)}
+            finally:
+                torch.cuda.empty_cache()
+        return run
+    if reuse_short_runs:
+        trials = json.loads((CONFIGS / "gnn.json").read_text())["trials"]
+    else:
+        _, trials = search(draws(GNN_SPACE, DEFAULT), evaluate(GNN_SEARCH_EPOCHS, True), "gnn")
+    top = sorted(trials, key=lambda t: -t["val_ap"])[:GNN_FINALISTS]
+    best, finalists = search([{k: t[k] for k in GNN_SPACE} for t in top], evaluate(GNN_FULL_EPOCHS, False), "gnn full")
+    if "failed" in best:
+        raise RuntimeError("every finalist failed")
+    save("gnn", best, trials, f"average precision on the validation day, 7 Sept: {GNN_SEARCH_EPOCHS} epochs for every setting, "
+         f"then {GNN_FULL_EPOCHS} epochs for the best {GNN_FINALISTS}", finalists=finalists)
 
 
 def tune_elliptic():
@@ -101,4 +118,5 @@ def tune_elliptic():
 
 
 if __name__ == "__main__":
-    {"xgb": lambda: tune_xgb(sys.argv[2]), "gnn": tune_gnn, "elliptic": tune_elliptic}[sys.argv[1]]()
+    {"xgb": lambda: tune_xgb(sys.argv[2]), "gnn": lambda: tune_gnn(sys.argv[2:] == ["finalists"]),
+     "elliptic": tune_elliptic}[sys.argv[1]]()

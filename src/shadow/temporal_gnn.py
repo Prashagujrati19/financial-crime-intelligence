@@ -131,8 +131,11 @@ def batch_size(cfg):
     return int(np.clip(2048 * (8 * 4 * 64) / (cfg["k1"] * cfg["k2"] * cfg["dim"]), 512, 2048))
 
 
-def main(seed: int, epochs=30, cfg=None, search=False):
-    """Train and score. With search=True: validate once at the end, save nothing, return validation AP."""
+def main(seed: int, epochs=30, cfg=None, search=False, last_only=False):
+    """Train and score. With search=True: save nothing, return the best validation AP, stop if the loss diverges.
+
+    last_only validates once, after the final epoch, instead of every third epoch.
+    """
     cfg = {**DEFAULT, **tuned("gnn"), **(cfg or {})}
     batch = batch_size(cfg)
     torch.manual_seed(seed)
@@ -172,7 +175,11 @@ def main(seed: int, epochs=30, cfg=None, search=False):
             scaler.update()
             sched.step()
             total += loss.item() * len(b)
-        if ep != epochs - 1 if search else ep % 3 != 2:
+        if not np.isfinite(total):
+            if search:
+                raise FloatingPointError(f"loss diverged in epoch {ep}")
+            print(f"seed {seed} epoch {ep}: loss is not finite", flush=True)
+        if ep != epochs - 1 if last_only else ep % 3 != 2:
             continue  # validation costs as much as an epoch of training
         ap = average_precision(y[idx["val"].cpu().numpy()], score(model, E, idx["val"], 4 * batch))
         if ap > best:
