@@ -5,4 +5,5 @@ RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 ARTIFACTS = ROOT / "artifacts"
 REPORTS = ROOT / "reports"
+CONFIGS = ROOT / "configs"
 SEED = 7

@@ -14,6 +14,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.compose import make_column_transformer
 from sklearn.impute import SimpleImputer
 
+from .config import tuned
 from .features import FEATURE_SETS
 from .metrics import average_precision
 from .paths import ARTIFACTS, PROCESSED
@@ -45,9 +46,15 @@ def dmatrix(X: pd.DataFrame, y=None, w=None):
                        feature_types=types_for(X.columns), enable_categorical=True)
 
 
-def fit_xgb(X, y, Xv, yv, seed, rounds=500):
+def tuned_params(name: str) -> dict:
+    """Tuned XGBoost settings for a feature set, without the round count."""
+    t = tuned(f"xgb_{list(FEATURE_SETS).index(name)}")
+    return {k: v for k, v in t.items() if k != "rounds"}
+
+
+def fit_xgb(X, y, Xv, yv, seed, rounds=1200, params=None):
     keep, w = sample_train(y, np.random.default_rng(seed))
-    return xgb.train({**PARAMS, "seed": seed}, dmatrix(X[keep], y[keep], w), rounds,
+    return xgb.train({**PARAMS, **(params or {}), "seed": seed}, dmatrix(X[keep], y[keep], w), rounds,
                      evals=[(dmatrix(Xv, yv), "val")], early_stopping_rounds=40, verbose_eval=False)
 
 
@@ -75,7 +82,7 @@ def main(name: str):
     out = {}
     for seed in SEEDS:
         t0 = time.time()
-        m = fit_xgb(part["train"][cols], y["train"], part["val"][cols], y["val"], seed)
+        m = fit_xgb(part["train"][cols], y["train"], part["val"][cols], y["val"], seed, params=tuned_params(name))
         out[f"xgb|{name}|{seed}"] = {s: predict(m, part[s][cols]) for s in ("val", "cal", "test")}
         ap = {s: round(average_precision(y[s], v), 4) for s, v in out[f"xgb|{name}|{seed}"].items()}
         print(f"xgb {name} seed {seed}: rounds {m.best_iteration + 1} AP {ap} {time.time() - t0:.0f}s", flush=True)

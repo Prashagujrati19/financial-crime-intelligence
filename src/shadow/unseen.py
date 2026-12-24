@@ -14,12 +14,15 @@ import pandas as pd
 import xgboost as xgb
 from sklearn.ensemble import IsolationForest
 
+from .config import tuned
 from .features import FEATURE_SETS
 from .paths import ARTIFACTS, PROCESSED
 from .train_aml import CAT, PARAMS, dmatrix, sample_train
 
 COLS = FEATURE_SETS["+ graph"]
-ROUNDS = 190   # fixed, so held-out families cannot influence early stopping
+TUNED = tuned("xgb_3")
+ROUNDS = TUNED.get("rounds", 190)   # fixed, so held-out families cannot influence early stopping
+PARAMS = {**PARAMS, **{k: v for k, v in TUNED.items() if k != "rounds"}}
 FAMILIES = ["BIPARTITE", "CYCLE", "FAN-IN", "FAN-OUT", "GATHER-SCATTER", "RANDOM", "SCATTER-GATHER", "STACK"]
 FAN = ["FAN-IN", "FAN-OUT", "GATHER-SCATTER", "SCATTER-GATHER"]
 CHAIN = ["BIPARTITE", "CYCLE", "RANDOM", "STACK"]

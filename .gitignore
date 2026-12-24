@@ -5,3 +5,4 @@ artifacts/scores/
 artifacts/*.pt
 __pycache__/
 .pytest_cache/
+/notes/
