@@ -12,7 +12,7 @@ STEPS = [["download"], ["data", "amlworld"], ["data", "elliptic"], ["features"],
          *[["train_aml", s] for s in ("format only", "transaction", "+ account history", "+ graph")],
          *[["temporal_gnn", str(s)] for s in range(3)], ["elliptic"],
          ["unseen", "0", "1"], ["unseen", "unsupervised"], ["ablation", "0", "1"],
-         ["calibration"], ["fdr"], ["cases"], ["summary"], ["export_space"]]
+         ["calibration"], ["fdr"], ["cases"], ["summary"], ["export_space"], ["export_web"]]
 
 if __name__ == "__main__":
     env = {**os.environ, "PYTHONPATH": "src", "PYTHONUTF8": "1"}
