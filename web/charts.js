@@ -149,9 +149,10 @@ export function lines(id, label, series, o) {
   mount(id, h, label, [[o.xName, ...series.map(s => s.name)], ...xs.map(v => [o.fx(v), ...series.map(s => o.fy(at(s, v)))])],
     series.map(s => [s.name, s.color]), (svg, w, hover) => {
       const g = Math.max(...o.yTicks.map(t => width(o.fy(t)))) + 12, x0 = o.xTicks[0], x1 = o.xTicks.at(-1);
-      const x = v => g + (v - x0) / (x1 - x0) * (w - g - 20), y = v => base - v / o.yMax * (base - top);
+      const pad = Math.max(20, width(o.fx(x1)) / 2 + 4);   // room for half of the last tick label
+      const x = v => g + (v - x0) / (x1 - x0) * (w - g - pad), y = v => base - v / o.yMax * (base - top);
       for (const t of o.yTicks) {
-        el(svg, "line", { x1: g, x2: w - 20, y1: y(t), y2: y(t), stroke: t ? "var(--grid)" : "var(--axis)" });
+        el(svg, "line", { x1: g, x2: w - pad, y1: y(t), y2: y(t), stroke: t ? "var(--grid)" : "var(--axis)" });
         el(svg, "text", { x: g - 8, y: y(t) + 5, "text-anchor": "end", class: "soft" }, o.fy(t));
       }
       for (const t of o.xTicks) el(svg, "text", { x: x(t), y: base + 19, "text-anchor": "middle", class: "soft" }, o.fx(t));
@@ -163,7 +164,7 @@ export function lines(id, label, series, o) {
         for (const p of dots) el(svg, "circle", { cx: x(p[0]), cy: y(p[1]), r: 5, fill: s.color, stroke: "var(--page)", "stroke-width": 2 });
       }
       xs.forEach((v, i) => {
-        const l = i ? (x(xs[i - 1]) + x(v)) / 2 : g, r = i < xs.length - 1 ? (x(v) + x(xs[i + 1])) / 2 : w - 20;
+        const l = i ? (x(xs[i - 1]) + x(v)) / 2 : g, r = i < xs.length - 1 ? (x(v) + x(xs[i + 1])) / 2 : w - pad;
         hover(el(svg, "rect", { x: l, y: top, width: r - l, height: base - top, class: "hit" }), `${o.fx(v)}\n${series.map(s => `${s.name}: ${o.fy(at(s, v))}`).join("\n")}`);
       });
     });
