@@ -1,0 +1,136 @@
+{
+ "real": [
+  {
+   "setting": "same day, random split",
+   "alpha": 0.05,
+   "fdp": 0.05330078231992169,
+   "power": 0.3677521686181085
+  },
+  {
+   "setting": "same day, random split",
+   "alpha": 0.1,
+   "fdp": 0.07612051476982497,
+   "power": 0.41330559088300556
+  },
+  {
+   "setting": "same day, random split",
+   "alpha": 0.2,
+   "fdp": 0.1930702523921946,
+   "power": 0.5270208004256345
+  },
+  {
+   "setting": "same day, random split",
+   "alpha": 0.3,
+   "fdp": 0.3073893552041299,
+   "power": 0.5552445279660558
+  },
+  {
+   "setting": "same day, random split",
+   "alpha": 0.5,
+   "fdp": 0.5102474093537493,
+   "power": 0.5847265752552836
+  },
+  {
+   "setting": "next days: 9 Sept",
+   "alpha": 0.05,
+   "fdp": 0.006944444444444444,
+   "power": 0.2782101167315175,
+   "alerts": 144
+  },
+  {
+   "setting": "next days: 9 Sept",
+   "alpha": 0.1,
+   "fdp": 0.03626943005181347,
+   "power": 0.36186770428015563,
+   "alerts": 193
+  },
+  {
+   "setting": "next days: 9 Sept",
+   "alpha": 0.2,
+   "fdp": 0.07964601769911504,
+   "power": 0.4046692607003891,
+   "alerts": 226
+  },
+  {
+   "setting": "next days: 9 Sept",
+   "alpha": 0.3,
+   "fdp": 0.23492063492063492,
+   "power": 0.4688715953307393,
+   "alerts": 315
+  },
+  {
+   "setting": "next days: 9 Sept",
+   "alpha": 0.5,
+   "fdp": 0.9792974986695051,
+   "power": 0.7568093385214008,
+   "alerts": 18790
+  },
+  {
+   "setting": "next days: 10 Sept",
+   "alpha": 0.05,
+   "fdp": 0.09216589861751152,
+   "power": 0.4457013574660634,
+   "alerts": 217
+  },
+  {
+   "setting": "next days: 10 Sept",
+   "alpha": 0.1,
+   "fdp": 0.2631578947368421,
+   "power": 0.5384615384615384,
+   "alerts": 323
+  },
+  {
+   "setting": "next days: 10 Sept",
+   "alpha": 0.2,
+   "fdp": 0.5543130990415336,
+   "power": 0.6312217194570136,
+   "alerts": 626
+  },
+  {
+   "setting": "next days: 10 Sept",
+   "alpha": 0.3,
+   "fdp": 0.7670196671709532,
+   "power": 0.6968325791855203,
+   "alerts": 1322
+  },
+  {
+   "setting": "next days: 10 Sept",
+   "alpha": 0.5,
+   "fdp": 0.950226814516129,
+   "power": 0.8936651583710408,
+   "alerts": 7936
+  }
+ ],
+ "simulation": [
+  {
+   "shift": 0,
+   "alpha": 0.1,
+   "fdr": 0.08824253751605118,
+   "power": 0.7947582036212263
+  },
+  {
+   "shift": 0.1,
+   "alpha": 0.1,
+   "fdr": 0.11937783379049206,
+   "power": 0.7998373177859931
+  },
+  {
+   "shift": 0.25,
+   "alpha": 0.1,
+   "fdr": 0.18076803618216009,
+   "power": 0.809189063496661
+  },
+  {
+   "shift": 0.5,
+   "alpha": 0.1,
+   "fdr": 0.33442953719077834,
+   "power": 0.8313590679498004
+  },
+  {
+   "shift": 1.0,
+   "alpha": 0.1,
+   "fdr": 0.7224464380481848,
+   "power": 0.9096853450630765
+  }
+ ]
+}
