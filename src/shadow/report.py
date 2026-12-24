@@ -8,8 +8,10 @@ Usage: python -m shadow.report
 import json
 import re
 
+import numpy as np
 import pandas as pd
 
+from .coverage import covered, greedy_coverage
 from .paths import ARTIFACTS, CONFIGS, ROOT
 
 TEMPLATES = ROOT / "docs" / "templates"
@@ -72,6 +74,27 @@ def diffs(rows, names):
 
 def settings(d):
     return ", ".join(f"{k} {v}" for k, v in d.items() if k not in ("val_ap", "failed"))
+
+
+def example(cand, acct, budget, first=5, payments=4):
+    """The overlap-aware plan on the published sample: the first accounts it opens, and the first one's case file."""
+    a, b, p, y = (cand[k].to_numpy() for k in ("a", "b", "p", "laundering"))
+    sel = greedy_coverage(a, b, p, acct["hours"].to_numpy(), budget)
+    seen, rows = np.zeros(len(cand), bool), []
+    for i in sel[:first]:
+        new = ((a == i) | (b == i)) & ~seen   # payments this account adds to those already under review
+        seen |= new
+        rows.append([f"`{acct['account'][i]}`", f"{acct['hours'][i]:.1f}", int(new.sum()), f"{p[new].sum():.1f}", int(y[new].sum())])
+    first_acct = sel[0]
+    case = cand[(a == first_acct) | (b == first_acct)].nlargest(payments, "p")
+    why = lambda w: ", ".join(part.replace(" (", " ").rstrip(")") for part in w.split("; ")[:3])
+    t_case = table(["Probability", "Payment", "Amount", "When", "True label", "Why the model flagged it"],
+                   [[f"{r.p:.2f}", ("to " if r.a == first_acct else "from ") + f"`{acct['account'][r.b if r.a == first_acct else r.a]}`",
+                     f"${r.usd:,.0f}", f"{r.time:%d %b %H:%M}", "Laundering" if r.laundering else "Legitimate", why(r.why)] for r in case.itertuples()])
+    return D(t_plan=table(["Order", "Account", "Hours", "New flagged payments", "Expected laundering", "Actual laundering"],
+                          [[n + 1, *r] for n, r in enumerate(rows)]),
+             t_case=t_case, account=acct["account"][first_acct], accounts=len(sel), found=int(y[covered(sel, a, b)].sum()),
+             hours=float(acct["hours"].to_numpy()[sel].sum()), n_case=int(((a == first_acct) | (b == first_acct)).sum()), shown=len(case))
 
 
 def context():
@@ -169,7 +192,10 @@ def context():
                             [[f"**{c}**" for c in row("greedy, overlap-aware", "Count shared payments once")],
                              row("value per hour", "Best value per hour"), row("highest risk first", "Highest risk first")])
     exp = {(r["goal"], r["budget"], r["plan"]): r["expected"] for r in cases}
-    cand = pd.read_parquet(ROOT / "space" / "data" / "candidates.parquet", columns=["laundering"])
+    cand = pd.read_parquet(ROOT / "space" / "data" / "candidates.parquet")
+    acct = pd.read_parquet(ROOT / "space" / "data" / "accounts.parquet")
+    c.ex = example(cand, acct, 200)
+    c.t_plan, c.t_case = c.ex.t_plan, c.ex.t_case
     c.cases = D(greedy_short=1 - min(exp[g, b, "greedy, overlap-aware"] / exp[g, b, "exact, overlap-aware"] for g, b, p in exp if p.startswith("exact")),
                 n_cand=len(cand), cand_laundering=int(cand["laundering"].sum()))
     ratio, price = sens.overlap / sens.risk, sens.base + sens.minutes / 60
@@ -200,6 +226,7 @@ def context():
         "plain knapsack is no better than a simple ranking": all(found["plain knapsack", b] <= found["value per hour", b] * 1.02 for b in (50, 100, 200, 400)),
         "the advantage is smallest under the cheapest costs and largest under the dearest": ratio.idxmin() == price.idxmin() and ratio.idxmax() == price.idxmax(),
         "the day-by-day gain is clear on every day": c.roll.nonzero == c.roll.days,
+        "the example plan finds the published number": c.ex.found == found["greedy, overlap-aware", 200],
     }
     return c
 

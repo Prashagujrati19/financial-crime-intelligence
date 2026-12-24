@@ -78,6 +78,85 @@ Bitcoin transactions, replayed one step at a time. False-alarm guarantees break 
 
 The method, derivations and limits are in [reports/report.md](reports/report.md).
 
+## Example output
+
+Everything in this section is produced by the code in this repository. The planner and the tables use the 4,000 riskiest payments of the test days.
+
+### The planner at work
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/demo-dark.gif">
+  <img alt="Animation of the case planner: more accounts are opened on the map as the hours grow, then three plans are compared at 200 hours" src="docs/img/demo-light.gif">
+</picture>
+
+The budget grows from 20 to 400 hours. Then the three plans take turns at 200 hours: 451 laundering payments found when shared payments are counted once, 395 by value per hour and 213 when ranking by risk.
+
+### A work plan for 200 hours
+
+The overlap-aware plan opens 137 accounts in 200 hours and finds 451 laundering payments. These are the first five it opens:
+
+| Order | Account | Hours | New flagged payments | Expected laundering | Actual laundering |
+|---|---|---|---|---|---|
+| 1 | `01292_80AE68D00` | 1.6 | 12 | 9.0 | 11 |
+| 2 | `0015085_81121FAB0` | 1.9 | 12 | 9.6 | 10 |
+| 3 | `021749_80154AAF0` | 1.8 | 9 | 8.3 | 9 |
+| 4 | `021611_808D6F2D0` | 1.9 | 8 | 7.9 | 8 |
+| 5 | `013862_8078765D0` | 2.2 | 11 | 9.2 | 11 |
+
+Expected laundering is the sum of the model's probabilities for the payments an account adds. Actual laundering comes from the simulator's labels, which the plan never sees.
+
+### A case file
+
+Each opened account comes with its flagged payments and the reasons behind every score. These are the 4 highest-scored of the 12 flagged payments of account `01292_80AE68D00`, the first one opened:
+
+| Probability | Payment | Amount | When | True label | Why the model flagged it |
+|---|---|---|---|---|---|
+| 0.98 | from `006_80A1FB9F0` | $6,616 | 10 Sep 04:14 | Laundering | payment format +3.3, earlier payments between the two +1.5, receiver's number of payers +1.2 |
+| 0.98 | from `0013029_804F47D50` | $8,384 | 10 Sep 05:52 | Laundering | payment format +3.3, earlier payments between the two +1.5, payment size +1.2 |
+| 0.97 | from `023537_802929810` | $7,697 | 10 Sep 17:11 | Laundering | payment format +3.2, receiver's number of payers +1.5, earlier payments between the two +1.4 |
+| 0.94 | from `022828_80104ABA0` | $6,742 | 10 Sep 12:14 | Laundering | payment format +2.9, earlier payments between the two +1.4, receiver's number of payers +1.4 |
+
+Reasons are contributions to the score in log-odds, from one of the three averaged models. They explain the model, not what caused the payment.
+
+### A full run
+
+`python run_all.py` rebuilt every result from an empty folder in 76 minutes. These are the stage timings it printed, on a laptop with a 4 GB graphics card that other work was using at the same time:
+
+```
+download : 60s
+data amlworld: 10s
+data elliptic: 4s
+features : 28s
+train_aml format only: 16s
+train_aml transaction: 50s
+train_aml + account history: 144s
+train_aml + graph: 300s
+temporal_gnn 0: 835s
+unseen 0 1: 1022s
+unseen unsupervised: 45s
+temporal_gnn 1: 1011s
+ablation 0 1: 846s
+rolling : 596s
+temporal_gnn 2: 1848s
+elliptic : 611s
+calibration : 20s
+fdr : 8s
+cases : 57s
+summary : 67s
+export_space : 6s
+export_web : 24s
+report : 1s
+all done in 76 min
+```
+
+The tests then check the results, the frontend and these documents:
+
+```
+$ pytest -q
+....................                                                     [100%]
+20 passed in 8.22s
+```
+
 ## Checks behind the numbers
 
 - **Same tuning budget for every model.** Each model tried 8 settings, chosen on the validation period only. Test data never influenced a setting.
@@ -85,6 +164,13 @@ The method, derivations and limits are in [reports/report.md](reports/report.md)
 - **Assumed costs checked.** Investigation hours are assumed, so the plans were compared under 9 cost models. The plan order held in 9 of them, with the advantage over risk ranking between 1.2 and 2.8 times.
 - **No peeking at the future.** A test compares every history feature against a brute-force calculation on strictly earlier payments.
 - **Documents cannot drift.** This README and the report are generated from the results files, and a test fails if they differ.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/roll-dark.png">
+  <img alt="Average precision on each test day from 5 to 10 September, with and without network features" src="docs/img/roll-light.png">
+</picture>
+
+Average precision on each test day, with both models retrained for that day. The gap is the gain from network features.
 
 ## Run it
 

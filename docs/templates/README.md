@@ -68,6 +68,74 @@ Bitcoin transactions, replayed one step at a time. False-alarm guarantees break 
 
 The method, derivations and limits are in [reports/report.md](reports/report.md).
 
+## Example output
+
+Everything in this section is produced by the code in this repository. The planner and the tables use the [[cases.n_cand|,d]] riskiest payments of the test days.
+
+### The planner at work
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/demo-dark.gif">
+  <img alt="Animation of the case planner: more accounts are opened on the map as the hours grow, then three plans are compared at 200 hours" src="docs/img/demo-light.gif">
+</picture>
+
+The budget grows from 20 to 400 hours. Then the three plans take turns at 200 hours: [[found("greedy, overlap-aware", 200)|.0f]] laundering payments found when shared payments are counted once, [[found("value per hour", 200)|.0f]] by value per hour and [[found("highest risk first", 200)|.0f]] when ranking by risk.
+
+### A work plan for 200 hours
+
+The overlap-aware plan opens [[ex.accounts]] accounts in [[ex.hours|.0f]] hours and finds [[ex.found]] laundering payments. These are the first five it opens:
+
+[[t_plan]]
+
+Expected laundering is the sum of the model's probabilities for the payments an account adds. Actual laundering comes from the simulator's labels, which the plan never sees.
+
+### A case file
+
+Each opened account comes with its flagged payments and the reasons behind every score. These are the [[ex.shown]] highest-scored of the [[ex.n_case]] flagged payments of account `[[ex.account]]`, the first one opened:
+
+[[t_case]]
+
+Reasons are contributions to the score in log-odds, from one of the three averaged models. They explain the model, not what caused the payment.
+
+### A full run
+
+`python run_all.py` rebuilt every result from an empty folder in 76 minutes. These are the stage timings it printed, on a laptop with a 4 GB graphics card that other work was using at the same time:
+
+```
+download : 60s
+data amlworld: 10s
+data elliptic: 4s
+features : 28s
+train_aml format only: 16s
+train_aml transaction: 50s
+train_aml + account history: 144s
+train_aml + graph: 300s
+temporal_gnn 0: 835s
+unseen 0 1: 1022s
+unseen unsupervised: 45s
+temporal_gnn 1: 1011s
+ablation 0 1: 846s
+rolling : 596s
+temporal_gnn 2: 1848s
+elliptic : 611s
+calibration : 20s
+fdr : 8s
+cases : 57s
+summary : 67s
+export_space : 6s
+export_web : 24s
+report : 1s
+all done in 76 min
+```
+
+The tests then check the results, the frontend and these documents:
+
+```
+$ pytest -q
+....................                                                     [100%]
+20 passed in 8.22s
+```
+
 ## Checks behind the numbers
 
 - **Same tuning budget for every model.** Each model tried [[n_configs]] settings, chosen on the validation period only. Test data never influenced a setting.
@@ -75,6 +143,13 @@ The method, derivations and limits are in [reports/report.md](reports/report.md)
 - **Assumed costs checked.** Investigation hours are assumed, so the plans were compared under [[sens.n]] cost models. The plan order held in [[sens.ordered]] of them, with the advantage over risk ranking between [[sens.lo|.1f]] and [[sens.hi|.1f]] times.
 - **No peeking at the future.** A test compares every history feature against a brute-force calculation on strictly earlier payments.
 - **Documents cannot drift.** This README and the report are generated from the results files, and a test fails if they differ.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/roll-dark.png">
+  <img alt="Average precision on each test day from 5 to 10 September, with and without network features" src="docs/img/roll-light.png">
+</picture>
+
+Average precision on each test day, with both models retrained for that day. The gap is the gain from network features.
 
 ## Run it
 
