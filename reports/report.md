@@ -5,7 +5,7 @@
 Network features more than double detection of simulated laundering but add almost nothing on real Bitcoin data. The model
 generalises partly to patterns it never saw. Its probabilities and false-alarm guarantees fail once the data shifts, in ways
 that can be measured and partly repaired. Choosing which accounts to investigate matters as much as the model: at the same cost,
-accounting for shared payments finds twice as much laundering as ranking by risk.
+a plan that weighs value against hours and counts shared payments once finds twice as much laundering as ranking by risk.
 
 ## 2. Data
 
