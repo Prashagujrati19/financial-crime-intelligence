@@ -268,6 +268,7 @@ with tabs[3]:
 
     st.subheader("A guarantee on false alarms that holds only while days look alike")
     F = pd.DataFrame(J["fdr"]["real"])
+    over = lambda key: int((F[F["setting"] == key]["fdp"] > F[F["setting"] == key]["alpha"]).sum())
     fig = go.Figure(go.Scatter(x=[0, 0.5], y=[0, 0.5], mode="lines", name="Promised limit",
                                line=dict(color=MUTED, width=1.5, dash="6px,4px"), hoverinfo="skip"))
     for (key, name), col in zip({"same day, random split": "Same day", "next days: 9 Sept": "Friday 9 Sept",
@@ -281,7 +282,8 @@ with tabs[3]:
     show(fig, "fdr")
     st.markdown("Conformal p-values with the Benjamini-Hochberg rule promise a cap on false alarms for any model, provided "
                 "calibration and new payments are exchangeable. Calibrated on Thursday and tested on Thursday, the promise "
-                "holds to within sampling error. On the days after, it breaks: on Saturday at every target, on Friday at the 50% target.")
+                "holds to within sampling error. On the days after, it breaks: the actual share was above the target at "
+                f"{over('next days: 10 Sept')} of {F['alpha'].nunique()} targets on Saturday and {over('next days: 9 Sept')} on Friday.")
     table(F.round(3))
 
 with tabs[4]:
